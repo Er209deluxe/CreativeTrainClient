@@ -21,27 +21,27 @@
 
     <dependencies>
 
-        <!-- 🌐 Spring Web -->
+        <!--  Spring Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- 🔄 DevTools
+        <!--  DevTools
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
             <scope>runtime</scope>
         </dependency>
         -->
-        <!-- 🔥 Firebase -->
+        <!--  Firebase -->
        <!-- <dependency>
             <groupId>com.google.firebase</groupId>
             <artifactId>firebase-admin</artifactId>
             <version>9.8.0</version>
         </dependency>-->
 
-        <!-- 📷 QR -->
+        <!--  QR -->
         <dependency>
             <groupId>com.google.zxing</groupId>
             <artifactId>core</artifactId>
