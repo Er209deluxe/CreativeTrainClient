@@ -1,20 +1,16 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 class NfcPeer {
-  static const MethodChannel _channel =
-  MethodChannel('nfc_peer');
+  static const MethodChannel _channel = MethodChannel('nfc_peer');
 
-  static void Function(
-      String json,
-      )? _messageHandler;
+  static void Function(String json)? _messageHandler;
 
   static bool _handlerRegistered = false;
 
-  static void setMessageHandler(
-      void Function(String json)? handler,
-      ) {
+  static void setMessageHandler(void Function(String json)? handler) {
     _messageHandler = handler;
 
     if (_handlerRegistered) {
@@ -23,14 +19,10 @@ class NfcPeer {
 
     _handlerRegistered = true;
 
-    _channel.setMethodCallHandler(
-      _handleNativeMessage,
-    );
+    _channel.setMethodCallHandler(_handleNativeMessage);
   }
 
-  static Future<dynamic> _handleNativeMessage(
-      MethodCall call,
-      ) async {
+  static Future<dynamic> _handleNativeMessage(MethodCall call) async {
     if (call.method != 'nfcMessage') {
       return null;
     }
@@ -53,18 +45,16 @@ class NfcPeer {
 
     return null;
   }
+
   static Future<bool> isNfcAvailable() async {
     try {
-      final bool? available =
-      await _channel.invokeMethod<bool>(
+      final bool? available = await _channel.invokeMethod<bool>(
         'isNfcAvailable',
       );
 
       return available ?? false;
     } catch (e) {
-      debugPrint(
-        'Failed to check NFC availability: $e',
-      );
+      debugPrint('Failed to check NFC availability: $e');
 
       return false;
     }
@@ -73,44 +63,21 @@ class NfcPeer {
   // NFC DATA
   // ------------------------------------------------------------
 
-  static Future<void> setSessionUuid(
-      String? sessionUuid,
-      ) async {
-    await _channel.invokeMethod(
-      'setSessionUuid',
-      {
-        'sessionUuid': sessionUuid,
-      },
-    );
+  static Future<void> setSessionUuid(String? sessionUuid) async {
+    await _channel.invokeMethod('setSessionUuid', {'sessionUuid': sessionUuid});
   }
 
-  static Future<void> setPlayerUuid(
-      String? playerUuid,
-      ) async {
-    await _channel.invokeMethod(
-      'setPlayerUuid',
-      {
-        'playerUuid': playerUuid,
-      },
-    );
+  static Future<void> setPlayerUuid(String? playerUuid) async {
+    await _channel.invokeMethod('setPlayerUuid', {'playerUuid': playerUuid});
   }
 
-  static Future<void> setChallenge(
-      String? challenge,
-      ) async {
-    await _channel.invokeMethod(
-      'setChallenge',
-      {
-        'challenge': challenge,
-      },
-    );
+  static Future<void> setChallenge(String? challenge) async {
+    await _channel.invokeMethod('setChallenge', {'challenge': challenge});
   }
 
   static Future<void> clear() async {
     print("Cleared NFC tags");
-    await _channel.invokeMethod(
-      'clearTags',
-    );
+    await _channel.invokeMethod('clearTags');
   }
 
   // ------------------------------------------------------------
@@ -118,15 +85,13 @@ class NfcPeer {
   // ------------------------------------------------------------
 
   static Future<void> startReader() async {
-    await _channel.invokeMethod(
-      'startReader',
-    );
+    if (!Platform.isAndroid) return;
+    await _channel.invokeMethod('startReader');
   }
 
   static Future<void> stopReader() async {
-    await _channel.invokeMethod(
-      'stopReader',
-    );
+    if (!Platform.isAndroid) return;
+    await _channel.invokeMethod('stopReader');
   }
 
   // ------------------------------------------------------------
@@ -157,9 +122,5 @@ class NfcPeerData {
   final String? playerUuid;
   final String? challenge;
 
-  const NfcPeerData({
-    this.sessionUuid,
-    this.playerUuid,
-    this.challenge,
-  });
+  const NfcPeerData({this.sessionUuid, this.playerUuid, this.challenge});
 }

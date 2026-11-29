@@ -70,9 +70,9 @@ class _RenderRoleconfigurationState extends State<RenderRoleconfiguration> {
                           backgroundColor: Colors.blueAccent,
                         ),
                         size: M3EButtonSize.md,
-                        child: Text('Reset to default'),
+                        child: Text('Reset config'),
                       ),
-                      const SizedBox(width: 250),
+                      const SizedBox(width: 10),
                       _ProfileDropdown(
                         value: _selectionProfileDropdown,
                         onChanged: (value) {
@@ -191,32 +191,131 @@ class _ProfileDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: ThemeData.dark(useMaterial3: true),
-      child: DropdownButton<String>(
-        value: value,
-        isDense: true,
-        underline: const SizedBox.shrink(),
-        iconEnabledColor: Colors.white,
-        dropdownColor: const Color(0xFF223E5F),
-        style: const TextStyle(color: Colors.white, fontSize: 18),
-        items: const [
-          DropdownMenuItem(
-            value: 'p1',
-            child: Text('Profile 1', style: TextStyle(color: Colors.white)),
+    return FutureBuilder<List<ProfileWrapper>>(
+      future: ProfileManager.getAllProfiles(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('Could not load profiles');
+        }
+
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const CircularProgressIndicator();
+        }
+
+        final profiles = snapshot.data ?? <ProfileWrapper>[];
+
+        final items = <DropdownMenuItem<String>>[
+          const DropdownMenuItem(
+            value: 'pDefault',
+            child: Text(
+              'Default Profile',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
-          DropdownMenuItem(
-            value: 'pnew',
+          for (int i = 0; i < profiles.length; i++)
+            DropdownMenuItem(
+              value: 'profile_$i',
+              child: Text(
+                profiles[i].toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          const DropdownMenuItem(
+            value: 'pNew',
             child: Text(
               'Add new Profile',
               style: TextStyle(color: Colors.white),
             ),
           ),
-        ],
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
-      ),
+        ];
+
+        final selectedValue = items.any((item) => item.value == value)
+            ? value
+            : 'pDefault';
+
+        return DropdownButton<String>(
+          value: selectedValue,
+          isDense: true,
+          underline: const SizedBox.shrink(),
+          iconEnabledColor: Colors.white,
+          dropdownColor: const Color(0xFF223E5F),
+          style: const TextStyle(color: Colors.white, fontSize: 18),
+          borderRadius: BorderRadius.circular(27),
+          items: items,
+          onChanged: (v) {
+            if (v == "pNew") {
+              showDialog(
+                context: context,
+                builder: (BuildContext dialogContext) {
+                  return Dialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    elevation: 16.0,
+                    backgroundColor: const Color.fromARGB(255, 34, 68, 117),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          M3EHeader(headerText: 'Create your New Profile'),
+                          const SizedBox(height: 20),
+                          SizedBox(
+                            width: 140,
+                            child: TextField(
+                              style: TextStyle(color: Colors.white),
+                              maxLength: 20,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'[a-zA-Z.0-9]'),
+                                ),
+                              ],
+                              controller: _profileNameController,
+                              decoration: InputDecoration(
+                                labelStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
+                                counterText: '',
+                                filled: true,
+                                fillColor: Colors.white.withValues(alpha: 0.12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          M3EButton(
+                            onPressed: () => handleCreateProfile(
+                              context,
+                              _profileNameController.text,
+                            ),
+                            decoration: M3EButtonDecoration.styleFrom(
+                              backgroundColor: Colors.green.shade600,
+                            ),
+                            size: M3EButtonSize.custom(width: 140, height: 50),
+                            child: Text(
+                              'Create',
+                              style: TextStyle(fontSize: 20),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            }
+
+            if (v != null && v != "pNew") {
+              onChanged(v);
+            }
+          },
+        );
+      },
     );
   }
 }
@@ -262,8 +361,9 @@ class _RoleConfigEditorState extends State<_RoleConfigEditor> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to load roles: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to load roles: $e')));
     }
   }
 

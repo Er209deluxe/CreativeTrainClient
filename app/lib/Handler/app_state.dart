@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:creativetrainclient/Handler/NfcPeer.dart';
 import 'package:creativetrainclient/Wrappers/GeneralConfig.dart';
 import 'package:creativetrainclient/Wrappers/RoleConfigData.dart';
@@ -118,6 +119,7 @@ class app_state {
   }
 
   static Future<void> updateChallenge(String challenge) async {
+    if (Platform.isLinux) return; //NFC blocker
     await NfcPeer.setChallenge(challenge);
     _challenge = challenge;
   }
@@ -145,7 +147,9 @@ class app_state {
   }
 
   static void removeCurrentSession() {
-    NfcPeer.clear();
+    if (Platform.isAndroid) {
+      NfcPeer.clear();
+    } //NFC blocker
     _challenge = null;
     inSession = false;
     changeGameActivation(false);
@@ -159,6 +163,7 @@ class app_state {
     inSession = true;
     _currentSession = sessionData;
 
+    if (Platform.isLinux) return; //NFC blocker
     await NfcPeer.setSessionUuid(sessionData.sessionUuid);
     await NfcPeer.setPlayerUuid(sessionData.playerUuid);
   }

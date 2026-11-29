@@ -74,23 +74,24 @@ class ProfileManager {
     bool overwrite = false,
   }) async {
     final prefs = await SharedPreferences.getInstance();
+    final profiles = prefs.getStringList('user_profiles') ?? [];
 
-    final jsonString = prefs.getStringList('user_profiles');
-    if (jsonString != null) {
-      final index = jsonString.indexWhere((item) {
-        final profile = ProfileWrapper.fromJson(json.decode(item));
-        return profile.profileName == profile.profileName;
-      });
-
-      if (index != -1) {
-        if (!overwrite) return;
+    final index = profiles.indexWhere((item) {
+      try {
+        final existing = ProfileWrapper.fromJson(json.decode(item));
+        return existing.profileName == profile.profileName;
+      } catch (_) {
+        return false;
       }
+    });
+
+    if (index != -1) {
+      if (!overwrite) return;
+      profiles[index] = json.encode(profile.toJson());
+    } else {
+      profiles.add(json.encode(profile.toJson()));
     }
 
-    final newProfile = profile.toJson();
-    final jsonList = prefs.getStringList('user_profiles') ?? [];
-    final updatedList = List<String>.from(jsonList)
-      ..add(json.encode(newProfile));
-    await prefs.setStringList('user_profiles', updatedList);
+    await prefs.setStringList('user_profiles', profiles);
   }
 }
